@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel</title>
+  <style>
+    :root{
+      --bg:#fff6fb; --bg2:#ffe6f2; --card:#ffffff; --text:#3b2a35; --muted:#7d6571;
+      --primary:#db72b0; --primary2:#c55c9d; --accent:#ff8fc7; --line:#f2c6dc; --shadow:0 12px 30px rgba(219,114,176,.16);
+      --success:#37b26c; --warning:#f4a62a; --danger:#ff6b7a; --info:#5b8def;
+    }
+    [data-theme="dark"]{
+      --bg:#17131a; --bg2:#221826; --card:#241b28; --text:#f7edf4; --muted:#d1bccb; --primary:#ff88c6; --primary2:#db72b0; --accent:#ffb2db; --line:#4d3850; --shadow:0 12px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box} html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,var(--bg),var(--bg2));color:var(--text);overflow-x:hidden}
+    button,input,select,textarea{font:inherit} a{text-decoration:none;color:inherit}
+    .app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+    .sidebar{background:linear-gradient(180deg,var(--primary),var(--primary2));color:#fff;padding:22px 18px;position:sticky;top:0;height:100vh;box-shadow:var(--shadow);transition:transform .3s ease}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:24px;font-weight:700;font-size:20px}
+    .brand .logo{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:22px}
+    .nav{display:flex;flex-direction:column;gap:10px}
+    .nav a{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.10);transition:.25s;display:flex;align-items:center;gap:10px}
+    .nav a:hover,.nav a.active{transform:translateX(4px);background:rgba(255,255,255,.2)}
+    .sidebar-footer{position:absolute;left:18px;right:18px;bottom:18px}
+    .logout{width:100%;border:none;border-radius:14px;padding:12px 14px;background:#fff;color:var(--primary2);font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+    .main{padding:18px;overflow:hidden}
+    .topbar{background:rgba(255,255,255,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);border-radius:22px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow);position:sticky;top:14px;z-index:5}
+    [data-theme="dark"] .topbar{background:rgba(36,27,40,.72);border-color:rgba(255,255,255,.08)}
+    .top-left,.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .icon-btn{border:none;background:rgba(219,114,176,.12);color:var(--primary2);width:42px;height:42px;border-radius:14px;cursor:pointer;display:grid;place-items:center;transition:.25s}
+    .icon-btn:hover{transform:translateY(-2px);background:rgba(219,114,176,.2)}
+    .clock{font-weight:700;padding:10px 14px;border-radius:14px;background:rgba(219,114,176,.12)}
+    .hero{margin:18px 0 16px;display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap}
+    .hero h1{margin:0;font-size:28px}.hero p{margin:6px 0 0;color:var(--muted)}
+    .grid-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+    .stat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);transition:.25s}
+    .stat:hover{transform:translateY(-4px)} .stat .label{color:var(--muted);font-size:13px}.stat .value{font-size:30px;font-weight:800;margin-top:8px;color:var(--primary2)}
+    .section{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    .section-head h2{margin:0;font-size:20px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}.controls input,.controls select,.controls textarea,.controls button,.controls .btn{border-radius:14px;border:1px solid var(--line);padding:11px 12px;background:transparent;color:var(--text)}
+    .controls input,.controls select{min-width:180px;background:rgba(219,114,176,.05)}
+    .primary-btn{border:none;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;cursor:pointer;font-weight:700;transition:.25s}
+    .primary-btn:hover,.action-btn:hover{transform:translateY(-2px)}
+    .table-wrap{overflow:auto;border-radius:18px;border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;min-width:980px;background:rgba(255,255,255,.4)}
+    th,td{padding:14px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.th-sticky th{background:rgba(219,114,176,.08)}
+    tr:hover td{background:rgba(219,114,176,.05)}
+    .status{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .pending{background:#fff1d8;color:#a86b00}.replied{background:#dff5e7;color:#1f7a45}.closed{background:#ece7ff;color:#6847d0}
+    .actions{display:flex;flex-wrap:wrap;gap:8px}.action-btn{border:none;border-radius:12px;padding:9px 10px;cursor:pointer;font-weight:700;transition:.25s}.edit{background:#f0e6ff;color:#7a4cd4}.reply{background:#e3f0ff;color:#2d6fcf}.resolve{background:#e4fbef;color:#17714a}.delete{background:#ffe4e8;color:#c23c54}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .card-mini{border:1px solid var(--line);border-radius:18px;padding:14px;background:rgba(219,114,176,.04)}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-grid .full{grid-column:1/-1}
+    .form-grid input,.form-grid select,.form-grid textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(219,114,176,.05);color:var(--text)}
+    textarea{min-height:110px;resize:vertical}
+    .note{color:var(--muted);font-size:13px}
+    .toast{position:fixed;right:18px;bottom:18px;background:var(--text);color:var(--bg);padding:12px 14px;border-radius:14px;box-shadow:var(--shadow);opacity:0;transform:translateY(18px);transition:.3s;z-index:99}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
+    .modal.show{display:flex}.modal-content{width:min(720px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow);animation:pop .22s ease}
+    @keyframes pop{from{transform:scale(.96);opacity:.6}to{transform:scale(1);opacity:1}}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.close-x{border:none;background:rgba(219,114,176,.12);color:var(--primary2);width:38px;height:38px;border-radius:12px;cursor:pointer}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+    .switch{position:relative;display:inline-block;width:54px;height:30px}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;background:#d7c5cf;border-radius:999px;transition:.25s}.slider:before{content:"";position:absolute;height:22px;width:22px;left:4px;top:4px;background:#fff;border-radius:50%;transition:.25s}.switch input:checked + .slider{background:var(--primary2)}.switch input:checked + .slider:before{transform:translateX(24px)}
+    .mobile-top{display:none}
+    @media (max-width: 980px){.app{grid-template-columns:1fr}.sidebar{position:fixed;left:0;top:0;z-index:20;transform:translateX(-105%);width:270px}.sidebar.open{transform:translateX(0)}.mobile-top{display:inline-grid}.grid-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards,.form-grid{grid-template-columns:1fr}}
+    @media (max-width: 640px){.topbar{padding:12px}.grid-stats{grid-template-columns:1fr}.hero h1{font-size:24px}.section{padding:14px}.controls input,.controls select{min-width:100%}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="logo">💗</div><div>Admin Panel</div></div>
+      <nav class="nav">
+        <a href="#dashboard" class="active">🏠 Dashboard Overview</a>
+        <a href="#inquiries">💌 Messages / Inquiries</a>
+        <a href="#users">👥 User Management</a>
+        <a href="#announcements">📢 Announcements</a>
+        <a href="#settings">⚙️ Settings</a>
+      </nav>
+      <div class="sidebar-footer"><button class="logout" onclick="logout()">Logout</button></div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div class="top-left">
+          <button class="icon-btn mobile-top" onclick="toggleSidebar()">☰</button>
+          <button class="icon-btn" onclick="toggleTheme()" title="Toggle dark mode">🌓</button>
+          <button class="icon-btn" title="Notifications" onclick="showToast('No new notifications')">🔔</button>
+        </div>
+        <div class="top-right">
+          <div class="clock" id="clock">--:--:--</div>
+          <button class="icon-btn" onclick="showAddInquiry()" title="Add inquiry">＋</button>
+        </div>
+      </div>
+
+      <div class="hero" id="dashboard"><div><h1>Dashboard Overview</h1><p>Pink modern CMS-style admin dashboard with editable content, saved locally.</p></div></div>
+      <div class="grid-stats">
+        <div class="stat"><div class="label">Total Inquiries</div><div class="value" id="statTotal">0</div></div>
+        <div class="stat"><div class="label">Pending</div><div class="value" id="statPending">0</div></div>
+        <div class="stat"><div class="label">Resolved</div><div class="value" id="statResolved">0</div></div>
+        <div class="stat"><div class="label">Users</div><div class="value" id="statUsers">0</div></div>
+      </div>
+
+      <section class="section" id="inquiries">
+        <div class="section-head">
+          <h2>Messages / Inquiry Management</h2>
+          <div class="controls">
+            <input id="searchInput" placeholder="Search name, email, subject, message" oninput="renderAll()">
+            <select id="statusFilter" onchange="renderAll()"><option value="all">All Status</option><option value="Pending">Pending</option><option value="Replied">Replied</option><option value="Closed">Closed</option></select>
+            <button class="primary-btn" onclick="showAddInquiry()">Add Inquiry</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead class="th-sticky"><tr><th>Sender Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="inquiryTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="users">
+        <div class="section-head"><h2>User Management</h2><button class="primary-btn" onclick="addUserPrompt()">Add User</button></div>
+        <div class="cards" id="userCards"></div>
+      </section>
+
+      <section class="section" id="announcements">
+        <div class="section-head"><h2>Announcements</h2><button class="primary-btn" onclick="editAnnouncement()">Edit Announcement</button></div>
+        <div class="card-mini"><h3 style="margin-top:0" id="announcementTitle">Welcome Update</h3><p id="announcementBody" class="note"></p></div>
+      </section>
+
+      <section class="section" id="settings">
+        <div class="section-head"><h2>Settings</h2></div>
+        <div class="toggle-row"><span>Dark Mode</span><label class="switch"><input type="checkbox" id="themeToggle" onchange="toggleTheme(true)"><span class="slider"></span></label></div>
+        <div class="toggle-row"><span>Compact Sidebar on Mobile</span><span class="note">Auto enabled below 980px</span></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="inquiryModal"><div class="modal-content"><div class="modal-head"><h2 id="modalTitle">Add Inquiry</h2><button class="close-x" onclick="closeModal('inquiryModal')">✕</button></div><form id="inquiryForm" onsubmit="saveInquiry(event)"><div class="form-grid"><input id="fName" placeholder="Sender Name" required><input id="fEmail" type="email" placeholder="Email" required><input id="fSubject" placeholder="Subject" required><input id="fDate" type="date" required><select id="fStatus"><option>Pending</option><option>Replied</option><option>Closed</option></select><textarea id="fMessage" class="full" placeholder="Message" required></textarea><div class="full" style="display:flex;gap:10px;justify-content:flex-end"><button type="button" onclick="closeModal('inquiryModal')">Cancel</button><button class="primary-btn" type="submit">Save</button></div></div></form></div></div>
+  <div class="modal" id="confirmModal"><div class="modal-content" style="max-width:420px"><div class="modal-head"><h2>Confirm Delete</h2><button class="close-x" onclick="closeModal('confirmModal')">✕</button></div><p id="confirmText">Are you sure?</p><div style="display:flex;gap:10px;justify-content:flex-end"><button onclick="closeModal('confirmModal')">Cancel</button><button class="primary-btn" style="background:var(--danger)" onclick="confirmDelete()">Delete</button></div></div></div>
+  <div class="modal" id="announcementModal"><div class="modal-content"><div class="modal-head"><h2>Edit Announcement</h2><button class="close-x" onclick="closeModal('announcementModal')">✕</button></div><div class="form-grid"><input id="aTitle" class="full" placeholder="Title"><textarea id="aBody" class="full" placeholder="Announcement content"></textarea><div class="full" style="display:flex;gap:10px;justify-content:flex-end"><button onclick="closeModal('announcementModal')">Cancel</button><button class="primary-btn" onclick="saveAnnouncement()">Save</button></div></div></div></div>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    const LS='adminPanelPink_v1';
+    let state=JSON.parse(localStorage.getItem(LS)||'null')||{theme:'light',inquiries:[],users:[{name:'Ava Cruz',role:'Editor'},{name:'Mika Santos',role:'Support'},{name:'Jules Tan',role:'Admin'}],announcement:{title:'Welcome Update',body:'All inquiry records are now editable directly in the admin panel. Changes are saved automatically in LocalStorage.'}};
+    if(!state.inquiries.length){state.inquiries=[{id:1,name:'Luna Reyes',email:'luna@example.com',subject:'Order Follow-up',message:'Hello, I would like to ask about my order status.',date:'2026-05-12',status:'Pending'},{id:2,name:'Carla Dizon',email:'carla@example.com',subject:'Website Feedback',message:'The new interface looks lovely and easy to use.',date:'2026-05-10',status:'Replied'},{id:3,name:'Nina Garcia',email:'nina@example.com',subject:'Billing Concern',message:'Please review the invoice and send an updated copy.',date:'2026-05-08',status:'Closed'}];save();}
+    let editId=null, deleteId=null;
+    const $=id=>document.getElementById(id);
+    function save(){localStorage.setItem(LS,JSON.stringify(state));}
+    function showToast(msg){const t=$('toast');t.textContent=msg;t.className='toast show';setTimeout(()=>t.className='toast',1800)}
+    function closeModal(id){$(id).classList.remove('show')}
+    function toggleSidebar(){ $('sidebar').classList.toggle('open') }
+    function toggleTheme(fromSwitch=false){ if(fromSwitch) state.theme=$('themeToggle').checked?'dark':'light'; else state.theme=state.theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',state.theme); $('themeToggle').checked=state.theme==='dark'; save(); }
+    function updateClock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+    function renderStats(){const p=state.inquiries.filter(i=>i.status==='Pending').length,r=state.inquiries.filter(i=>i.status==='Closed').length;$('statTotal').textContent=state.inquiries.length;$('statPending').textContent=p;$('statResolved').textContent=r;$('statUsers').textContent=state.users.length;}
+    function renderInquiries(){const q=$('searchInput').value.toLowerCase(),f=$('statusFilter').value;const rows=state.inquiries.filter(i=>(f==='all'||i.status===f)&&[i.name,i.email,i.subject,i.message].join(' ').toLowerCase().includes(q)).map(i=>`<tr><td contenteditable="true" onblur="inlineEdit(${i.id},'name',this.textContent)">${i.name}</td><td contenteditable="true" onblur="inlineEdit(${i.id},'email',this.textContent)">${i.email}</td><td contenteditable="true" onblur="inlineEdit(${i.id},'subject',this.textContent)">${i.subject}</td><td contenteditable="true" onblur="inlineEdit(${i.id},'message',this.textContent)">${i.message}</td><td><input type="date" value="${i.date}" onchange="inlineEdit(${i.id},'date',this.value)" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit"></td><td><select onchange="inlineEdit(${i.id},'status',this.value)" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit"><option ${i.status==='Pending'?'selected':''}>Pending</option><option ${i.status==='Replied'?'selected':''}>Replied</option><option ${i.status==='Closed'?'selected':''}>Closed</option></select></td><td><div class="actions"><button class="action-btn edit" onclick="editInquiry(${i.id})">Edit</button><button class="action-btn reply" onclick="replyInquiry(${i.id})">Reply</button><button class="action-btn resolve" onclick="resolveInquiry(${i.id})">Mark as Resolved</button><button class="action-btn delete" onclick="askDelete(${i.id})">Delete</button></div></td></tr>`).join('');$('inquiryTable').innerHTML=rows||`<tr><td colspan="7" class="note">No inquiries found.</td></tr>`;}
+    function renderUsers(){$('userCards').innerHTML=state.users.map((u,idx)=>`<div class="card-mini"><input value="${u.name}" oninput="state.users[${idx}].name=this.value;persist('User saved')" style="width:100%;border:none;background:transparent;font-size:18px;font-weight:700;color:inherit"><input value="${u.role}" oninput="state.users[${idx}].role=this.value;persist('User saved')" style="width:100%;border:none;background:transparent;color:var(--muted);margin-top:6px"><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="action-btn delete" onclick="removeUser(${idx})">Remove</button></div></div>`).join('')}
+    function renderAnnouncement(){$('announcementTitle').textContent=state.announcement.title;$('announcementBody').textContent=state.announcement.body;}
+    function renderAll(){renderStats();renderInquiries();renderUsers();renderAnnouncement();save();}
+    function inlineEdit(id,key,val){const x=state.inquiries.find(i=>i.id===id);x[key]=val.trim();persist('Inquiry updated');}
+    function persist(msg){save();renderStats();renderInquiries();showToast(msg)}
+    function editInquiry(id){editId=id;const i=state.inquiries.find(x=>x.id===id);$('modalTitle').textContent='Edit Inquiry';$('fName').value=i.name;$('fEmail').value=i.email;$('fSubject').value=i.subject;$('fMessage').value=i.message;$('fDate').value=i.date;$('fStatus').value=i.status;$('inquiryModal').classList.add('show')}
+    function showAddInquiry(){editId=null;$('modalTitle').textContent='Add Inquiry';$('inquiryForm').reset();$('fDate').value=new Date().toISOString().slice(0,10);$('fStatus').value='Pending';$('inquiryModal').classList.add('show')}
+    function saveInquiry(e){e.preventDefault();const data={id:editId||Date.now(),name:$('fName').value,email:$('fEmail').value,subject:$('fSubject').value,message:$('fMessage').value,date:$('fDate').value,status:$('fStatus').value};if(editId){state.inquiries=state.inquiries.map(i=>i.id===editId?data:i);showToast('Inquiry saved')}else{state.inquiries.unshift(data);showToast('Inquiry added')}closeModal('inquiryModal');renderAll();}
+    function replyInquiry(id){const i=state.inquiries.find(x=>x.id===id);i.status='Replied';persist('Marked as replied')}
+    function resolveInquiry(id){const i=state.inquiries.find(x=>x.id===id);i.status='Closed';persist('Marked as resolved')}
+    function askDelete(id){deleteId=id;$('confirmText').textContent='Delete this inquiry permanently?';$('confirmModal').classList.add('show')}
+    function confirmDelete(){state.inquiries=state.inquiries.filter(i=>i.id!==deleteId);closeModal('confirmModal');persist('Inquiry deleted');}
+    function removeUser(idx){state.users.splice(idx,1);persist('User removed')}
+    function addUserPrompt(){const name=prompt('User name?');if(!name)return;const role=prompt('Role?')||'Staff';state.users.push({name,role});persist('User added')}
+    function editAnnouncement(){$('aTitle').value=state.announcement.title;$('aBody').value=state.announcement.body;$('announcementModal').classList.add('show')}
+    function saveAnnouncement(){state.announcement.title=$('aTitle').value;state.announcement.body=$('aBody').value;closeModal('announcementModal');persist('Announcement saved')}
+    function logout(){localStorage.removeItem(LS);location.reload()}
+    document.addEventListener('click',e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('show')});
+    document.addEventListener('DOMContentLoaded',()=>{document.documentElement.setAttribute('data-theme',state.theme);$('themeToggle').checked=state.theme==='dark';renderAll();updateClock();setInterval(updateClock,1000)});
+  </script>
+</body>
+</html>'''
+Path('output').mkdir(exist_ok=True)
+Path('output/adminpanel.html').write_text(html, encoding='utf-8')
+print('written output/adminpanel.html')
